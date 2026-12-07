@@ -1,6 +1,10 @@
 
 # Supply Chain Shipment Analysis
 
+## Video Presentation 
+
+https://youtu.be/4hAmah7Bi-E 
+
 ## Project Overview
 
 This project analyzes shipment data to evaluate carrier reliability, warehouse performance, transportation costs, and delivery trends. The goal is to identify operational inefficiencies and provide data-driven recommendations for supply chain management.
