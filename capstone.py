@@ -153,3 +153,180 @@ print("\n--- FINAL DATASET ---")
 print("Total shipments:", len(df))
 print("Columns:", len(df.columns))
 print(df.isnull().sum())
+
+# BUSINESS ANALYSIS
+
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Calculate delivery delay
+df["delivery_delay"] = df["actual_days"] - df["promised_days"]
+
+# Determine on-time delivery status
+df["on_time"] = (
+    df["actual_days"] <= df["promised_days"]
+).astype("Float64").where(df["actual_days"].notna())
+
+# Extract shipment month
+df["month"] = df["ship_date"].dt.to_period("M")
+
+# QUESTION 1: Carrier on-time delivery performance
+carrier_performance = df.groupby("carrier")["on_time"].mean() * 100
+
+carrier_performance = carrier_performance.sort_values(
+    ascending=False
+)
+
+print("\n--- QUESTION 1: ON-TIME DELIVERY RATE ---")
+print(carrier_performance.round(2))
+
+# Visualization 1: On-time delivery by carrier
+
+plt.figure(figsize=(10, 6))
+
+carrier_performance.astype(float).plot(
+    kind="bar",
+    color="steelblue"
+)
+
+plt.title("On-Time Delivery Rate by Carrier")
+plt.xlabel("Carrier")
+plt.ylabel("On-Time Delivery Rate (%)")
+plt.ylim(0, 100)
+plt.xticks(rotation=15)
+plt.tight_layout()
+
+plt.savefig("carrier_performance.png", dpi=300)
+plt.close()
+
+# QUESTION 2: Warehouse delivery performance
+
+warehouse_performance = (
+    df[df["warehouse"] != "Unknown"]
+    .groupby("warehouse")["delivery_delay"]
+    .mean()
+    .sort_values(ascending=False)
+)
+
+print("\n--- QUESTION 2: AVERAGE DELIVERY DELAY ---")
+print(warehouse_performance.round(2))
+
+# Visualization 2: Average delivery delay by warehouse
+
+plt.figure(figsize=(10, 6))
+
+warehouse_performance.plot(
+    kind="bar",
+    color="steelblue"
+)
+
+plt.title("Average Delivery Delay by Warehouse")
+plt.xlabel("Warehouse")
+plt.ylabel("Average Delay (Days)")
+plt.xticks(rotation=0)
+plt.tight_layout()
+
+plt.savefig("warehouse_performance.png", dpi=300)
+plt.close()
+
+# QUESTION 3: Average freight cost by carrier
+
+carrier_cost = (
+    df[df["freight_cost"] > 0]
+    .groupby("carrier")["freight_cost"]
+    .mean()
+    .sort_values()
+)
+
+print("\n--- QUESTION 3: AVERAGE FREIGHT COST ---")
+print(carrier_cost.round(2))
+
+# Visualization 3: Average freight cost by carrier
+
+plt.figure(figsize=(10, 6))
+
+carrier_cost.plot(
+    kind="bar",
+    color="steelblue"
+)
+
+plt.title("Average Positive Freight Cost by Carrier")
+plt.xlabel("Carrier")
+plt.ylabel("Average Freight Cost ($)")
+plt.xticks(rotation=15)
+plt.tight_layout()
+
+plt.savefig("carrier_cost.png", dpi=300)
+plt.close()
+
+# QUESTION 4: Shipment quantity and freight cost
+
+quantity_analysis = df[
+    (df["clean_units"].notna()) &
+    (df["freight_cost"] > 0)
+]
+
+correlation = quantity_analysis["clean_units"].corr(
+    quantity_analysis["freight_cost"]
+)
+
+print("\n--- QUESTION 4: QUANTITY AND FREIGHT COST ---")
+print("Correlation:", round(correlation, 3))
+print("Shipments analyzed:", len(quantity_analysis))
+
+# Visualization 4: Shipment quantity vs freight cost
+
+plt.figure(figsize=(10, 6))
+
+plt.scatter(
+    quantity_analysis["clean_units"],
+    quantity_analysis["freight_cost"],
+    alpha=0.4,
+    color="steelblue"
+)
+
+plt.title("Shipment Quantity vs. Freight Cost")
+plt.xlabel("Units Shipped")
+plt.ylabel("Freight Cost ($)")
+plt.tight_layout()
+
+plt.savefig("quantity_vs_cost.png", dpi=300)
+plt.close()
+
+# QUESTION 5: Monthly delivery performance
+
+monthly_performance = (
+    df.groupby("month")["on_time"]
+    .mean() * 100
+)
+
+monthly_performance = monthly_performance.sort_index()
+
+print("\n--- QUESTION 5: MONTHLY DELIVERY PERFORMANCE ---")
+print(monthly_performance.round(2))
+
+print("Best month:", monthly_performance.idxmax())
+print("Worst month:", monthly_performance.idxmin())
+
+# Visualization 5: Monthly delivery performance
+
+plt.figure(figsize=(12, 6))
+
+plt.plot(
+    monthly_performance.index.astype(str),
+    monthly_performance.astype(float),
+    marker="o",
+    color="steelblue",
+    linewidth=2
+)
+
+plt.title("Monthly On-Time Delivery Performance")
+plt.xlabel("Month")
+plt.ylabel("On-Time Delivery Rate (%)")
+plt.ylim(0, 100)
+plt.xticks(rotation=45)
+plt.grid(axis="y", alpha=0.3)
+plt.tight_layout()
+
+plt.savefig("monthly_performance.png", dpi=300)
+plt.close()
