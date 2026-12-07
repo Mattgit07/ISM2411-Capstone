@@ -1,6 +1,6 @@
 import pandas as pd
 
-df = pd.read_csv("capstone_shipments.csv")
+df = pd.read_csv("data/capstone_shipments.csv")
 
 print(df.head())
 print(df.shape)
@@ -146,7 +146,7 @@ df["clean_units"] = df["units"].where(~df["invalid_units"])
 df["freight_credit"] = df["freight_cost"] < 0
 
 # Save cleaned dataset
-df.to_csv("cleaned_shipments.csv", index=False)
+df.to_csv("data/cleaned_shipments.csv", index=False)
 
 # Verify cleaned dataset
 print("\n--- FINAL DATASET ---")
@@ -196,7 +196,7 @@ plt.ylim(0, 100)
 plt.xticks(rotation=15)
 plt.tight_layout()
 
-plt.savefig("carrier_performance.png", dpi=300)
+plt.savefig("charts/carrier_performance.png", dpi=300)
 plt.close()
 
 # QUESTION 2: Warehouse delivery performance
@@ -226,7 +226,7 @@ plt.ylabel("Average Delay (Days)")
 plt.xticks(rotation=0)
 plt.tight_layout()
 
-plt.savefig("warehouse_performance.png", dpi=300)
+plt.savefig("charts/warehouse_performance.png", dpi=300)
 plt.close()
 
 # QUESTION 3: Average freight cost by carrier
@@ -256,7 +256,7 @@ plt.ylabel("Average Freight Cost ($)")
 plt.xticks(rotation=15)
 plt.tight_layout()
 
-plt.savefig("carrier_cost.png", dpi=300)
+plt.savefig("charts/carrier_cost.png", dpi=300)
 plt.close()
 
 # QUESTION 4: Shipment quantity and freight cost
@@ -290,7 +290,7 @@ plt.xlabel("Units Shipped")
 plt.ylabel("Freight Cost ($)")
 plt.tight_layout()
 
-plt.savefig("quantity_vs_cost.png", dpi=300)
+plt.savefig("charts/quantity_vs_cost.png", dpi=300)
 plt.close()
 
 # QUESTION 5: Monthly delivery performance
@@ -328,5 +328,5 @@ plt.xticks(rotation=45)
 plt.grid(axis="y", alpha=0.3)
 plt.tight_layout()
 
-plt.savefig("monthly_performance.png", dpi=300)
+plt.savefig("charts/monthly_performance.png", dpi=300)
 plt.close()
